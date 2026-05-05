@@ -1,0 +1,36 @@
+#include <Wire.h>
+
+#define TEA5767 0x60
+
+double frequency = 101.1;   // FM frequency
+
+void setup() {
+  Wire.begin();
+  Serial.begin(9600);
+  setFrequency(frequency);
+}
+
+void loop() {
+  Serial.println("FM Receiver Running...");
+  delay(2000);
+}
+
+void setFrequency(double freq) {
+
+  unsigned int frequencyB;
+  byte frequencyH;
+  byte frequencyL;
+
+  frequencyB = 4 * (freq * 1000000 + 225000) / 32768;
+
+  frequencyH = frequencyB >> 8;
+  frequencyL = frequencyB & 0XFF;
+
+  Wire.beginTransmission(TEA5767);
+  Wire.write(frequencyH);
+  Wire.write(frequencyL);
+  Wire.write(0xB0);
+  Wire.write(0x10);
+  Wire.write(0x00);
+  Wire.endTransmission();
+}
